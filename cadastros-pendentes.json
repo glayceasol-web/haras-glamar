@@ -1,7 +1,7 @@
 {
- "lote": "feno-30-fardos-2026-11-30",
- "titulo": "Compra de feno de 30/11 + lançamentos pendentes",
- "texto": "Compra de 30/11: 30 fardos de feno por R$ 750,00 (R$ 25,00 cada), pago. Soma 30 fardos ao saldo de feno. O pedido Nutrialfa #354755 chegou em 25/11 e é todo o estoque de ração: Equestre 12% fica com 600 kg (15 sacos) em 25/11 e desce 32 kg por dia; Nutrimarcha Seleção e Inter MK com 1 saco cada. A compra de R$ 1.436,00 (paga em 18/11) fica separada: R$ 1.252,50 da ração dos cavalos, R$ 86,00 da ração de potro no custo da Athena e R$ 97,50 da ração da vaca Estrelinha, fora do custo dos cavalos, e o “a caminho” da ração é retirado. Também traz, se ainda não tiverem entrado, a silagem de 20/11 (saldo 27), o feno de 14/11, o ferrageamento de 11/11 e o consumo real. O que você já incluiu ou mudou depois não é alterado.",
+ "lote": "feno-37-fardos-2026-12-04",
+ "titulo": "Compra de feno de 04/12 + lançamentos pendentes",
+ "texto": "Compra de 04/12: 37 fardos de feno por R$ 814,00 (R$ 22,00 cada), pago. Soma 37 fardos ao saldo de feno. Compra de 30/11: 30 fardos de feno por R$ 750,00 (R$ 25,00 cada), pago. Soma 30 fardos ao saldo de feno. O pedido Nutrialfa #354755 chegou em 25/11 e é todo o estoque de ração: Equestre 12% fica com 600 kg (15 sacos) em 25/11 e desce 32 kg por dia; Nutrimarcha Seleção e Inter MK com 1 saco cada. A compra de R$ 1.436,00 (paga em 18/11) fica separada: R$ 1.252,50 da ração dos cavalos, R$ 86,00 da ração de potro no custo da Athena e R$ 97,50 da ração da vaca Estrelinha, fora do custo dos cavalos, e o “a caminho” da ração é retirado. Também traz, se ainda não tiverem entrado, a silagem de 20/11 (saldo 27), o feno de 14/11, o ferrageamento de 11/11 e o consumo real. O que você já incluiu ou mudou depois não é alterado.",
  "lancamentos": [
   {
    "id": "serragem-2026-11-03",
@@ -143,6 +143,16 @@
    "descricao": "30 fardos de feno (R$ 25,00 cada)",
    "situacao": "Pago",
    "atualizado": "2026-12-01T13:45:00+00:00"
+  },
+  {
+   "id": "feno-2026-12-04",
+   "tipo": "Saída",
+   "data": "2026-12-04",
+   "categoria": "Compra de alimentos",
+   "valor": 814,
+   "descricao": "37 fardos de feno (R$ 22,00 cada)",
+   "situacao": "Pago",
+   "atualizado": "2026-12-04T22:10:00+00:00"
   }
  ],
  "estoque": [
@@ -300,6 +310,13 @@
    "data": "2026-11-30",
    "chave": "feno-2026-11-30",
    "rotulo": "Feno +30 fardos"
+  },
+  {
+   "id": "estoque-feno-tipo-c",
+   "qtd": 37,
+   "data": "2026-12-04",
+   "chave": "feno-2026-12-04",
+   "rotulo": "Feno +37 fardos"
   }
  ],
  "pedidos": []
