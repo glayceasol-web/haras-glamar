@@ -268,7 +268,7 @@ td:has(.thumb){padding-block:5px;width:56px}
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="side-foot" id="sideFoot"></div>
-    <div style="font-size:11px;color:var(--side-muted);padding:6px 18px 12px;opacity:.8" id="versao">Versão 17/11 · 12h30</div>
+    <div style="font-size:11px;color:var(--side-muted);padding:6px 18px 12px;opacity:.8" id="versao">Versão 07/12 · 10h30</div>
   </aside>
   <main class="main">
     <div class="topbar">
@@ -479,6 +479,12 @@ function animalNome(id){const a=S.animais[id];return a?a.nome:""}
 function cocheiraNome(id){const c=S.cocheiras[id];return c?c.nome:""}
 function estoqueNome(id){const e=S.estoque[id];return e?e.item:""}
 function animaisAtivos(){return arr("animais").filter(a=>(a.status||"Ativo")==="Ativo")}
+function mesAMesHTML(){
+  const y=UI.mes.slice(0,4);const ate=y===today().slice(0,4)?today().slice(0,7):y+"-12";
+  const ms=[];for(let m=1;m<=12;m++){const k=`${y}-${String(m).padStart(2,"0")}`;if(k<=ate)ms.push(k)}
+  const dados=ms.map(k=>{const cat={};let t=0;arr("lancamentos").forEach(l=>{if(l.tipo==="Entrada"||(l.data||"").slice(0,7)!==k)return;const v=parseNum(l.valor);t+=v;const c=l.categoria||"Sem categoria";cat[c]=(cat[c]||0)+v});return{k,t,cat:Object.entries(cat).sort((a,b)=>b[1]-a[1])}}).filter(d=>d.t>0).reverse();
+  if(!dados.length)return"";const max=Math.max(...dados.map(d=>d.t));
+  return `<section class="panel" style="grid-column:1/-1"><h2>Gasto mês a mês <small>${y} · cada mês separado; toque num mês para ver o detalhe</small></h2><div class="list">${dados.map(d=>`<div class="row" data-vermes="${d.k}" style="cursor:pointer${d.k===UI.mes&&UI.modo==="mes"?";background:var(--accent-soft)":""}"><div style="flex:1;min-width:0"><div><strong style="text-transform:capitalize">${MESES_L[+d.k.slice(5,7)-1]}</strong></div><div class="sub">${d.cat.slice(0,4).map(([c,v])=>`${esc(c)} ${money(v)}`).join(" · ")}${d.cat.length>4?` · +${d.cat.length-4}`:""}</div><span class="track" style="display:block;margin-top:6px;height:6px;background:var(--line);border-radius:3px"><span style="display:block;height:6px;border-radius:3px;background:var(--neg);width:${Math.max(2,d.t/max*100)}%"></span></span></div><span class="num" style="margin-left:12px">${money(d.t)}</span></div>`).join("")}</div></section>`}
 function resumoFin(){
   let ent=0,sai=0,aRec=0,aPag=0;
   arr("lancamentos").filter(l=>inPeriod(l.data)).forEach(l=>{const v=parseNum(l.valor);if(l.tipo==="Entrada"){ent+=v;if(l.situacao==="Pendente")aRec+=v}else{sai+=v;if(l.situacao==="Pendente")aPag+=v}});
@@ -956,6 +962,7 @@ function painelBase(){
   </div>
   <div class="grid2">${fin?`
     <section class="panel chart"><h2>Entradas × saídas <small>últimos 6 meses até ${MESES[+UI.mes.slice(5,7)-1]}/${UI.mes.slice(0,4)}</small></h2>${chart6()}</section>
+    ${mesAMesHTML()}
     <section class="panel"><h2>Para onde vai o dinheiro <small>${esc(periodLabel())}</small></h2>${cats.length?`<div class="bars">${cats.slice(0,8).map(([c,v])=>`<div class="bar-row"><span class="name" title="${esc(c)}">${esc(c)}</span><span class="track"><span class="fill" style="display:block;width:${Math.max(2,v/maxC*100)}%"></span></span><span class="num">${money(v)}</span></div>`).join("")}</div>`:`<p class="empty">Nenhuma saída no período.</p>`}</section>
     ${(()=>{const lim=addDias(today(),30);const ps=[];arr("compras").forEach(c=>parcelas(c).forEach(p=>{if(!p.paga&&p.data&&p.data<=lim)ps.push({c,p})}));ps.sort((a,b)=>a.p.data.localeCompare(b.p.data));
       return ps.length?`<section class="panel"><h2>Parcelas a vencer <small>próximos 30 dias</small></h2><div class="list">${ps.slice(0,6).map(({c,p})=>`<div class="row" data-parcelas="${esc(c.id)}" style="cursor:pointer"><div><div>${esc(c.descricao)}</div><div class="sub">parcela ${p.n}/${parseNum(c.nParcelas)||1} · ${money(p.valor)}</div></div><span class="pill ${p.data<today()?"out":"warn"}">${dBR(p.data)}</span></div>`).join("")}</div></section>`:""})()}`:""}
@@ -1443,7 +1450,7 @@ document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 function go(){const h=(location.hash||"").replace("#","");UI.view=VIEWS.some(v=>v[0]===h)&&viewOk(h)?h:"painel";render();window.scrollTo(0,0)}
 window.addEventListener("hashchange",go);
 document.querySelector(".seg").addEventListener("click",e=>{const b=e.target.closest("button[data-modo]");if(!b)return;UI.modo=b.dataset.modo;lsSet("glamar-ui",JSON.stringify({modo:UI.modo,mes:UI.mes}));render()});
-$("#periodMonth").addEventListener("change",e=>{if(e.target.value){UI.mes=e.target.value;lsSet("glamar-ui",JSON.stringify({modo:UI.modo,mes:UI.mes}));render()}});
+$("#periodMonth").addEventListener("change",e=>{if(e.target.value){UI.mes=e.target.value;UI.modo="mes";lsSet("glamar-ui",JSON.stringify({modo:UI.modo,mes:UI.mes}));render()}});
 $("#sideFoot").addEventListener("click",async e=>{if(e.target.id==="sair"){await SB.auth.signOut();location.reload()}});
 $("#logoSlot").addEventListener("click",()=>{if(!S.cfg.logo&&S.cfg.semLogo)$("#logoFile").click()});
 $("#logoFile").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{const max=360;const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);S.cfg.logo=c.toDataURL("image/png");if(S.cfg.logo.length>200000)S.cfg.logo=c.toDataURL("image/jpeg",.85);putCfg();render();toast("Logo atualizada")};img.onerror=()=>toast("Não consegui ler essa imagem. Tente um PNG ou JPG.");img.src=rd.result};rd.readAsDataURL(f)});
@@ -1465,6 +1472,7 @@ view.addEventListener("click",async e=>{
   const lan=t.closest("[data-lancar]");if(lan){const x=S.tarefas[lan.dataset.lancar];const cat=L("saida").find(c=>c.toLowerCase().includes((x.tipo||"").toLowerCase().slice(0,6)))||(x.tipo==="Vacina"||x.tipo==="Vermifugação"?"Medicamentos":"Outras saídas");put("tarefas",Object.assign({},x,{lancado:true}));openForm("lancamentos",null,{tipo:"Saída",data:x.data,valor:x.custo,descricao:x.titulo,animal:x.animal||"",categoria:L("saida").includes(cat)?cat:"",situacao:"Pendente"});return}
   const ct=t.closest("[data-contagem]");if(ct){abrirContagem(ct.dataset.contagem);return}
   const pd=t.closest("[data-pedido]");if(pd){abrirPedido(pd.dataset.pedido);return}
+  const vm=t.closest("[data-vermes]");if(vm){UI.mes=vm.dataset.vermes;UI.modo="mes";lsSet("glamar-ui",JSON.stringify({modo:UI.modo,mes:UI.mes}));render();window.scrollTo(0,0);return}
   const pa=t.closest("[data-parcelas]");if(pa){abrirParcelas(pa.dataset.parcelas);return}
   const pv=t.closest("[data-ped-ver]");if(pv){abrirGenealogia(S.reproducao[pv.dataset.pedVer]);return}
   const fr=t.closest("[data-frep]");if(fr){UI.filtro.rep=fr.dataset.frep;render();return}

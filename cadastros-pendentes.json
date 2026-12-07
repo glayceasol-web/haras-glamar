@@ -1,7 +1,7 @@
 {
- "lote": "feno-37-fardos-2026-12-04",
- "titulo": "Compra de feno de 04/12 + lançamentos pendentes",
- "texto": "Compra de 04/12: 37 fardos de feno por R$ 814,00 (R$ 22,00 cada), pago. Soma 37 fardos ao saldo de feno. Compra de 30/11: 30 fardos de feno por R$ 750,00 (R$ 25,00 cada), pago. Soma 30 fardos ao saldo de feno. O pedido Nutrialfa #354755 chegou em 25/11 e é todo o estoque de ração: Equestre 12% fica com 600 kg (15 sacos) em 25/11 e desce 32 kg por dia; Nutrimarcha Seleção e Inter MK com 1 saco cada. A compra de R$ 1.436,00 (paga em 18/11) fica separada: R$ 1.252,50 da ração dos cavalos, R$ 86,00 da ração de potro no custo da Athena e R$ 97,50 da ração da vaca Estrelinha, fora do custo dos cavalos, e o “a caminho” da ração é retirado. Também traz, se ainda não tiverem entrado, a silagem de 20/11 (saldo 27), o feno de 14/11, o ferrageamento de 11/11 e o consumo real. O que você já incluiu ou mudou depois não é alterado.",
+ "lote": "racao-12-sacos-mo-zeldra-2026-12-07",
+ "titulo": "Pedido de ração (12 sacos) + MO da Zeldra + lançamentos pendentes",
+ "texto": "Pedido de 07/12: 12 sacos de ração Equestre 12% 40 kg, R$ 1.002,00 já pagos; ficam “a caminho” até você clicar em “Chegou”. MO da Zeldra, R$ 99,00, no custo dela. Compra de 04/12: 37 fardos de feno por R$ 814,00 (R$ 22,00 cada), pago. Soma 37 fardos ao saldo de feno. Compra de 30/11: 30 fardos de feno por R$ 750,00 (R$ 25,00 cada), pago. Soma 30 fardos ao saldo de feno. O pedido Nutrialfa #354755 chegou em 25/11 e é todo o estoque de ração: Equestre 12% fica com 600 kg (15 sacos) em 25/11 e desce 32 kg por dia; Nutrimarcha Seleção e Inter MK com 1 saco cada. A compra de R$ 1.436,00 (paga em 18/11) fica separada: R$ 1.252,50 da ração dos cavalos, R$ 86,00 da ração de potro no custo da Athena e R$ 97,50 da ração da vaca Estrelinha, fora do custo dos cavalos, e o “a caminho” da ração é retirado. Também traz, se ainda não tiverem entrado, a silagem de 20/11 (saldo 27), o feno de 14/11, o ferrageamento de 11/11 e o consumo real. O que você já incluiu ou mudou depois não é alterado.",
  "lancamentos": [
   {
    "id": "serragem-2026-11-03",
@@ -153,6 +153,28 @@
    "descricao": "37 fardos de feno (R$ 22,00 cada)",
    "situacao": "Pago",
    "atualizado": "2026-12-04T22:10:00+00:00"
+  },
+  {
+   "id": "racao-2026-12-07",
+   "tipo": "Saída",
+   "data": "2026-12-07",
+   "categoria": "Compra de alimentos",
+   "valor": 1002,
+   "descricao": "Pedido de 12 sacos de ração Equestre 12% 40 kg (R$ 83,50 cada)",
+   "pagamento": "Pix",
+   "situacao": "Pago",
+   "atualizado": "2026-12-07T13:30:00+00:00"
+  },
+  {
+   "id": "mo-zeldra-2026-12-07",
+   "tipo": "Saída",
+   "data": "2026-12-07",
+   "categoria": "Medicamentos",
+   "valor": 99,
+   "animal": "receptora-zeldra",
+   "descricao": "MO para a Zeldra",
+   "situacao": "Pago",
+   "atualizado": "2026-12-07T13:30:00+00:00"
   }
  ],
  "estoque": [
@@ -319,5 +341,15 @@
    "rotulo": "Feno +37 fardos"
   }
  ],
- "pedidos": []
+ "pedidos": [
+  {
+   "id": "estoque-racao-equestre-12",
+   "qtd": 480,
+   "data": "2026-12-07",
+   "obs": "12 sacos de 40 kg (R$ 1.002,00, pago)",
+   "valor": 1002,
+   "chave": "racao-2026-12-07",
+   "rotulo": "Ração Equestre 12 sacos (480 kg)"
+  }
+ ]
 }
