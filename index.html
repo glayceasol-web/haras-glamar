@@ -268,7 +268,7 @@ td:has(.thumb){padding-block:5px;width:56px}
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="side-foot" id="sideFoot"></div>
-    <div style="font-size:11px;color:var(--side-muted);padding:6px 18px 12px;opacity:.8" id="versao">Versão 07/12 · 10h30</div>
+    <div style="font-size:11px;color:var(--side-muted);padding:6px 18px 12px;opacity:.8" id="versao">Versão 07/12 · 10h45</div>
   </aside>
   <main class="main">
     <div class="topbar">
@@ -482,12 +482,14 @@ function animaisAtivos(){return arr("animais").filter(a=>(a.status||"Ativo")==="
 function mesAMesHTML(){
   const y=UI.mes.slice(0,4);const ate=y===today().slice(0,4)?today().slice(0,7):y+"-12";
   const ms=[];for(let m=1;m<=12;m++){const k=`${y}-${String(m).padStart(2,"0")}`;if(k<=ate)ms.push(k)}
-  const dados=ms.map(k=>{const cat={};let t=0;arr("lancamentos").forEach(l=>{if(l.tipo==="Entrada"||(l.data||"").slice(0,7)!==k)return;const v=parseNum(l.valor);t+=v;const c=l.categoria||"Sem categoria";cat[c]=(cat[c]||0)+v});return{k,t,cat:Object.entries(cat).sort((a,b)=>b[1]-a[1])}}).filter(d=>d.t>0).reverse();
+  const dados=ms.map(k=>{const cat={};let t=0;arr("lancamentos").forEach(l=>{if(l.tipo==="Entrada"||!pago(l)||(dataCaixa(l)||"").slice(0,7)!==k)return;const v=parseNum(l.valor);t+=v;const c=l.categoria||"Sem categoria";cat[c]=(cat[c]||0)+v});return{k,t,cat:Object.entries(cat).sort((a,b)=>b[1]-a[1])}}).filter(d=>d.t>0).reverse();
   if(!dados.length)return"";const max=Math.max(...dados.map(d=>d.t));
   return `<section class="panel" style="grid-column:1/-1"><h2>Gasto mês a mês <small>${y} · cada mês separado; toque num mês para ver o detalhe</small></h2><div class="list">${dados.map(d=>`<div class="row" data-vermes="${d.k}" style="cursor:pointer${d.k===UI.mes&&UI.modo==="mes"?";background:var(--accent-soft)":""}"><div style="flex:1;min-width:0"><div><strong style="text-transform:capitalize">${MESES_L[+d.k.slice(5,7)-1]}</strong></div><div class="sub">${d.cat.slice(0,4).map(([c,v])=>`${esc(c)} ${money(v)}`).join(" · ")}${d.cat.length>4?` · +${d.cat.length-4}`:""}</div><span class="track" style="display:block;margin-top:6px;height:6px;background:var(--line);border-radius:3px"><span style="display:block;height:6px;border-radius:3px;background:var(--neg);width:${Math.max(2,d.t/max*100)}%"></span></span></div><span class="num" style="margin-left:12px">${money(d.t)}</span></div>`).join("")}</div></section>`}
+const pago=l=>l.situacao!=="Pendente";
+const dataCaixa=l=>l.dataPagamento||l.data;
 function resumoFin(){
   let ent=0,sai=0,aRec=0,aPag=0;
-  arr("lancamentos").filter(l=>inPeriod(l.data)).forEach(l=>{const v=parseNum(l.valor);if(l.tipo==="Entrada"){ent+=v;if(l.situacao==="Pendente")aRec+=v}else{sai+=v;if(l.situacao==="Pendente")aPag+=v}});
+  arr("lancamentos").forEach(l=>{const v=parseNum(l.valor);if(pago(l)){if(!inPeriod(dataCaixa(l)))return;if(l.tipo==="Entrada")ent+=v;else sai+=v}else{if(!inPeriod(l.data))return;if(l.tipo==="Entrada")aRec+=v;else aPag+=v}});
   const dI=dietaIds();const alim=arr("alimentacao").filter(a=>inPeriod(a.data)&&!dI.has(a.estoqueId)).reduce((s,a)=>s+alimTotal(a),0)+custoDieta().tot;
   return{ent,sai,saldo:ent-sai,aRec,aPag,alim};
 }
@@ -585,6 +587,7 @@ const MOD={
     {k:"cocheira",l:"Baia / piquete (opcional)",t:"select",opts:cocheiraOpts,help:"Dividido entre os animais que estão nela."},
     {k:"pagamento",l:"Forma de pagamento",t:"select",opts:()=>[{v:"",t:"—"},...L("pagamento").map(v=>({v,t:v}))]},
     {k:"situacao",l:"Situação",t:"select",opts:opt(()=>["Pago","Pendente"]),def:"Pago"},
+    {k:"dataPagamento",l:"Data do pagamento",t:"date",help:"Entra nas saídas do mês em que foi pago. Em branco: usa a data do lançamento. Ao mudar de Pendente para Pago, fica a data de hoje."},
     {k:"fixoMensal",l:"Custo fixo: repetir todo mês",t:"select",opts:opt(()=>["Não","Sim"]),def:"Não",help:"Ex.: salário do treinador. O sistema cria sozinho o lançamento de cada mês, no mesmo dia."},
     {k:"fixoAte",l:"Repetir até",t:"date",help:"Em branco: repete sem data para acabar."},
     {k:"obs",l:"Observações",t:"textarea",full:1}]},
@@ -836,6 +839,7 @@ function openForm(col,id,preset){
     if(miss.length){toast("Preencha: "+miss.map(f=>f.l).join(", "));const el=form.elements.namedItem(miss[0].k);if(el&&el.focus)el.focus();return}
     const obj=Object.assign({},id?S[col][id]:{},data,{id:id||uid(),atualizado:new Date().toISOString()});
     if(col==="alimentacao")applyStock(id?S[col][id]:null,obj);
+    if(col==="lancamentos"){const old=id?S[col][id]:null;if(obj.situacao!=="Pendente"&&!obj.dataPagamento&&old&&old.situacao==="Pendente")obj.dataPagamento=today()}
     if(col==="estoque"){const old=id?S[col][id]:null;if(!old||parseNum(old.quantidade)!==parseNum(obj.quantidade)){if(!old||!obj.dataContagem||obj.dataContagem===old.dataContagem)obj.dataContagem=today()}}
     if(col==="reproducao"&&!obj.filiacao)obj.filiacao=`${obj.garanhao} × ${obj.doadora}`;
     if(col==="alimentacao"&&(obj.custoUnit===""||obj.custoUnit===undefined)){const e=S.estoque[obj.estoqueId];obj.custoUnit=e?parseNum(e.custoUnit):0}
@@ -948,14 +952,14 @@ function painelBase(){
   const meses=monthsInPeriod();
   const kp=(lbl,val,cls="",hint="")=>`<div class="kpi ${cls}"><span class="lbl">${lbl}</span><span class="val">${val}</span>${hint?`<span class="hint">${hint}</span>`:""}</div>`;
   // saídas por categoria
-  const porCat={};arr("lancamentos").filter(l=>inPeriod(l.data)&&l.tipo!=="Entrada").forEach(l=>porCat[l.categoria||"Sem categoria"]=(porCat[l.categoria||"Sem categoria"]||0)+parseNum(l.valor));
+  const porCat={};arr("lancamentos").filter(l=>pago(l)&&inPeriod(dataCaixa(l))&&l.tipo!=="Entrada").forEach(l=>porCat[l.categoria||"Sem categoria"]=(porCat[l.categoria||"Sem categoria"]||0)+parseNum(l.valor));
   const cats=Object.entries(porCat).sort((a,b)=>b[1]-a[1]);const maxC=cats.length?cats[0][1]:1;
   const opK=`${kp("Animais ativos",ativos)}${kp("Itens para pedir agora",pedidos.filter(x=>x.s.cls==="out").length,pedidos.filter(x=>x.s.cls==="out").length?"neg":"")}${kp("Tarefas pendentes",pend.length)}`;
   return `
   <div class="kpis">${fin?`
     ${kp("Entradas",money(r.ent),"pos",r.aRec?`${money(r.aRec)} a receber`:"")}
-    ${kp("Saídas",money(r.sai),"neg",r.aPag?`${money(r.aPag)} a pagar`:"")}
-    ${(()=>{if(UI.modo!=="mes")return"";const pa=arr("compras").reduce((t,c)=>t+parcelas(c).filter(p=>!p.paga&&(p.data||"").slice(0,7)===UI.mes).reduce((x,p)=>x+p.valor,0),0);return pa?kp("Saídas + parcelas do mês",money(r.sai+pa),"neg",`${money(pa)} em parcelas ainda não pagas`):""})()}
+    ${kp("Saídas pagas",money(r.sai),"neg","só o que já foi pago no período")}
+    ${(()=>{if(UI.modo!=="mes")return"";const pa=arr("compras").reduce((t,c)=>t+parcelas(c).filter(p=>!p.paga&&(p.data||"").slice(0,7)===UI.mes).reduce((x,p)=>x+p.valor,0),0);const tot=r.aPag+pa;return tot?kp("Falta pagar no mês",money(tot),"",`${[r.aPag?money(r.aPag)+" em contas":"",pa?money(pa)+" em parcelas":""].filter(Boolean).join(" + ")} · se pagar tudo, o mês fecha em ${money(r.sai+tot)}`):""})()}
     ${kp("Saldo",money(r.saldo),r.saldo>=0?"pos":"neg",periodLabel())}
     ${kp("Custo de alimentação",money(r.alim),"",`${arr("alimentacao").filter(a=>inPeriod(a.data)).length} registros`)}
     ${kp("Custo médio por animal / mês",money(ativos?custoTotal/ativos/meses:0),"",`${ativos} animais ativos`)}`:opK}
@@ -981,7 +985,7 @@ function painelOperacional(){
 }
 function chart6(){
   const [y,m]=UI.mes.split("-").map(Number);const ms=[];for(let i=5;i>=0;i--){let mm=m-i,yy=y;while(mm<1){mm+=12;yy--}ms.push(`${yy}-${String(mm).padStart(2,"0")}`)}
-  const data=ms.map(k=>{let e=0,s=0;arr("lancamentos").forEach(l=>{if((l.data||"").slice(0,7)!==k)return;if(l.tipo==="Entrada")e+=parseNum(l.valor);else s+=parseNum(l.valor)});return{k,e,s}});
+  const data=ms.map(k=>{let e=0,s=0;arr("lancamentos").forEach(l=>{if(!pago(l)||(dataCaixa(l)||"").slice(0,7)!==k)return;if(l.tipo==="Entrada")e+=parseNum(l.valor);else s+=parseNum(l.valor)});return{k,e,s}});
   const max=Math.max(1,...data.map(d=>Math.max(d.e,d.s)));
   const nice=(()=>{const p=Math.pow(10,Math.floor(Math.log10(max)));const c=[1,2,2.5,5,10].find(x=>x*p>=max);return c*p})();
   const W=560,H=230,pl=64,pr=8,pt=10,pb=28,cw=(W-pl-pr)/6,bw=Math.min(22,cw/3.2);
@@ -993,7 +997,7 @@ function chart6(){
 
 V.financeiro=()=>{
   const f=UI.filtro.fin||"todos";
-  let rows=arr("lancamentos").filter(l=>inPeriod(l.data));
+  let rows=arr("lancamentos").filter(l=>inPeriod(pago(l)?dataCaixa(l):l.data));
   if(f==="Entrada")rows=rows.filter(l=>l.tipo==="Entrada");if(f==="Saída")rows=rows.filter(l=>l.tipo!=="Entrada");if(f==="Pendente")rows=rows.filter(l=>l.situacao==="Pendente");
   rows.sort((a,b)=>String(b.data).localeCompare(a.data));
   const r=resumoFin();
@@ -1005,7 +1009,7 @@ V.financeiro=()=>{
     <div class="kpi"><span class="lbl">Pendências</span><span class="val">${money(r.aRec-r.aPag)}</span><span class="hint">${money(r.aRec)} a receber · ${money(r.aPag)} a pagar</span></div></div>
   ${toolbar("lancamentos",seg+`<button type="button" class="btn" id="gerarMens">Gerar mensalidades do mês</button><button type="button" class="btn" data-csv="lancamentos">Exportar planilha</button>`)}
   ${tableView("lancamentos",[
-    {l:"Data",h:x=>`<span class="num">${dBR(x.data)}</span>`,v:x=>dBR(x.data)},
+    {l:"Data",h:x=>`<span class="num">${dBR(x.data)}</span>${x.dataPagamento&&x.dataPagamento!==x.data?`<div style="font-size:12px;color:var(--muted)">pago ${dBR(x.dataPagamento)}</div>`:""}`,v:x=>dBR(x.data)},
     {l:"Tipo",h:x=>`<span class="pill ${x.tipo==="Entrada"?"in":"out"}">${esc(x.tipo)}</span>`},
     {l:"Categoria",k:"categoria"},{l:"Descrição",k:"descricao",wrap:1},
     {l:"Animal / baia ou piquete",v:x=>[animalNome(x.animal),cocheiraNome(x.cocheira)].filter(Boolean).join(" · ")},
