@@ -1,7 +1,7 @@
 {
- "lote": "feno-presecado-bolas-2026-12-12",
+ "lote": "silagem-60-2026-12-13",
  "titulo": "Pedido de ração (12 sacos) + MO da Zeldra + lançamentos pendentes",
- "texto": "Compra de 12/12: 340 kg de feno pré-secado da Dial Agronegócio (nota 28161), R$ 442,00 (R$ 1,30/kg), lançada como paga. No estoque entra o item novo “Feno pré-secado (bola)” com 2 bolas. Serragem: a compra de 03/11 (R$ 1.500,00) é única e não se repete; dezembro fica sem serragem. Pedido de 07/12: 12 sacos de ração Equestre 12% 40 kg, R$ 1.002,00 já pagos; ficam “a caminho” até você clicar em “Chegou”. MO da Zeldra, R$ 99,00, no custo dela. Compra de 04/12: 37 fardos de feno por R$ 814,00 (R$ 22,00 cada), pago. Soma 37 fardos ao saldo de feno. Compra de 30/11: 30 fardos de feno por R$ 750,00 (R$ 25,00 cada), pago. Soma 30 fardos ao saldo de feno. O pedido Nutrialfa #354755 chegou em 25/11 e é todo o estoque de ração: Equestre 12% fica com 600 kg (15 sacos) em 25/11 e desce 32 kg por dia; Nutrimarcha Seleção e Inter MK com 1 saco cada. A compra de R$ 1.436,00 (paga em 18/11) fica separada: R$ 1.252,50 da ração dos cavalos, R$ 86,00 da ração de potro no custo da Athena e R$ 97,50 da ração da vaca Estrelinha, fora do custo dos cavalos, e o “a caminho” da ração é retirado. Também traz, se ainda não tiverem entrado, a silagem de 20/11 (saldo 27), o feno de 14/11, o ferrageamento de 11/11 e o consumo real. O que você já incluiu ou mudou depois não é alterado.",
+ "texto": "Compra de 13/12: 60 sacos de silagem por R$ 840,00 (R$ 14,00 cada), a pagar em 12/01/2027. Soma 60 sacos ao saldo de silagem. Compra de 12/12: 340 kg de feno pré-secado da Dial Agronegócio (nota 28161), R$ 442,00 (R$ 1,30/kg), lançada como paga. No estoque entra o item novo “Feno pré-secado (bola)” com 2 bolas. Serragem: a compra de 03/11 (R$ 1.500,00) é única e não se repete; dezembro fica sem serragem. Pedido de 07/12: 12 sacos de ração Equestre 12% 40 kg, R$ 1.002,00 já pagos; ficam “a caminho” até você clicar em “Chegou”. MO da Zeldra, R$ 99,00, no custo dela. Compra de 04/12: 37 fardos de feno por R$ 814,00 (R$ 22,00 cada), pago. Soma 37 fardos ao saldo de feno. Compra de 30/11: 30 fardos de feno por R$ 750,00 (R$ 25,00 cada), pago. Soma 30 fardos ao saldo de feno. O pedido Nutrialfa #354755 chegou em 25/11 e é todo o estoque de ração: Equestre 12% fica com 600 kg (15 sacos) em 25/11 e desce 32 kg por dia; Nutrimarcha Seleção e Inter MK com 1 saco cada. A compra de R$ 1.436,00 (paga em 18/11) fica separada: R$ 1.252,50 da ração dos cavalos, R$ 86,00 da ração de potro no custo da Athena e R$ 97,50 da ração da vaca Estrelinha, fora do custo dos cavalos, e o “a caminho” da ração é retirado. Também traz, se ainda não tiverem entrado, a silagem de 20/11 (saldo 27), o feno de 14/11, o ferrageamento de 11/11 e o consumo real. O que você já incluiu ou mudou depois não é alterado.",
  "lancamentos": [
   {
    "id": "serragem-2026-11-03",
@@ -186,6 +186,17 @@
    "descricao": "340 kg de feno pré-secado (R$ 1,30/kg) · Dial Agronegócio, nota 28161",
    "situacao": "Pago",
    "atualizado": "2026-12-12T13:20:00+00:00"
+  },
+  {
+   "id": "silagem-2026-12-13",
+   "tipo": "Saída",
+   "data": "2027-01-12",
+   "categoria": "Compra de alimentos",
+   "valor": 840,
+   "descricao": "60 sacos de silagem (R$ 14,00 cada) · comprados em 13/12/2026, vencem em 12/01/2027 (30 dias)",
+   "situacao": "Pendente",
+   "obs": "Compra a prazo. A data do lançamento é o vencimento, para aparecer em “Falta pagar” de janeiro.",
+   "atualizado": "2026-12-15T15:20:00+00:00"
   }
  ],
  "estoque": [
@@ -368,6 +379,13 @@
    "data": "2026-12-04",
    "chave": "feno-2026-12-04",
    "rotulo": "Feno +37 fardos"
+  },
+  {
+   "id": "estoque-silagem",
+   "qtd": 60,
+   "data": "2026-12-13",
+   "chave": "silagem-2026-12-13",
+   "rotulo": "Silagem +60 sacos"
   }
  ],
  "pedidos": [
